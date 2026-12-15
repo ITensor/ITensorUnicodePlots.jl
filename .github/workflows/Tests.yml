@@ -26,6 +26,7 @@ jobs:
     name: "Tests"
     uses: "ITensor/ITensorActions/.github/workflows/Tests.yml@v3"
     with:
+      julia-versions: '["1"]'
       localregistry: "https://github.com/ITensor/ITensorRegistry.git"
     secrets:
       CODECOV_TOKEN: "${{ secrets.CODECOV_TOKEN }}"
