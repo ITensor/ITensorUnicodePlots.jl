@@ -9,6 +9,7 @@ repos:
       - id: "check-toml"
       - id: "check-yaml"
       - id: "end-of-file-fixer"
+        exclude: "^test/references/"
         exclude_types:
           - "markdown"
   - repo: "https://github.com/ITensor/itensorformatter-pre-commit"

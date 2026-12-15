@@ -1,6 +1,8 @@
 using ITensorUnicodePlots
 using ITensors
+using NetworkLayout: Spring
 using ReferenceTests
+using StableRNGs: StableRNG
 using Test
 
 @testset "Basic test for UnicodePlots backend" begin
@@ -39,24 +41,27 @@ using Test
     @test all(tn .== tn2)
     @test T == ELn0
 
-    R = @visualize figR ELn0 * ψn1n2 * hn1 * hn2 * ERn2
+    # The layout starts from random vertex positions. Seed it with a `StableRNG` so the
+    # positions, and therefore the reference outputs, are the same on every Julia version.
+    layout = Spring(; dim = 2, rng = StableRNG(1))
+    R = @visualize figR ELn0 * ψn1n2 * hn1 * hn2 * ERn2 layout = layout
     R_tags =
-        @visualize figR_tags ELn0 * ψn1n2 * hn1 * hn2 * ERn2 edge_labels = (tags = true,)
-    R1 = @visualize figR1 ELn0 * ψn1n2 * hn1
-    R2 = @visualize figR2 R1 * hn2 * ERn2 vertex_labels = ["T1", "T2", "T3"]
-    T = @visualize figT ELn0
+        @visualize figR_tags ELn0 * ψn1n2 * hn1 * hn2 * ERn2 edge_labels = (tags = true,) layout =
+        layout
+    R1 = @visualize figR1 ELn0 * ψn1n2 * hn1 layout = layout
+    R2 = @visualize figR2 R1 * hn2 * ERn2 vertex_labels = ["T1", "T2", "T3"] layout = layout
+    T = @visualize figT ELn0 layout = layout
 
-    fig_tn = @visualize_noeval tn
+    fig_tn = @visualize_noeval tn layout = layout
 
     by = isequal
 
-    version = "v$(VERSION.major).$(VERSION.minor)"
-    @test_reference "references_$version/R.$extension" figR by = by
-    @test_reference "references_$version/R_tags.$extension" figR_tags by = by
-    @test_reference "references_$version/R1.$extension" figR1 by = by
-    @test_reference "references_$version/R2.$extension" figR2 by = by
-    @test_reference "references_$version/tn.$extension" fig_tn by = by
-    @test_reference "references_$version/T.$extension" figT by = by
+    @test_reference "references/R.$extension" figR by = by
+    @test_reference "references/R_tags.$extension" figR_tags by = by
+    @test_reference "references/R1.$extension" figR1 by = by
+    @test_reference "references/R2.$extension" figR2 by = by
+    @test_reference "references/tn.$extension" fig_tn by = by
+    @test_reference "references/T.$extension" figT by = by
 
     @test_throws DimensionMismatch @visualize fig R1 * hn2 * ERn2 vertex_labels =
         ["T1", "T2"]
